@@ -41,4 +41,12 @@ if (width > MAX_SIDE || height > MAX_SIDE) {
 
 mkdirSync(outDir, { recursive: true });
 copyFileSync(source, target);
-console.log(`wrote ${target} (${width}x${height}, ${size} bytes)`);
+
+// Read the copy back and compare it byte-for-byte with the source, so a
+// truncated or corrupted write fails loudly instead of submitting a
+// damaged image.
+const written = readFileSync(target);
+if (!written.equals(bytes)) {
+  throw new Error(`entry.png copy mismatch: wrote ${written.length} bytes, expected ${size}`);
+}
+console.log(`wrote ${target} (${width}x${height}, ${written.length} bytes, copy verified)`);
